@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Administrasi Guru</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-button {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .menu-button:hover {
+            transform: scale(1.05);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-small:hover {
+            background: #5568d3;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85%;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .admin-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+        .admin-item:hover {
+            background: #f3f4f6;
+        }
+
+        .admin-item.completed {
+            background: #ecfdf5;
+            border-left-color: #10b981;
+        }
+
+        .folder-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app" style="height: 100%; display: flex; flex-direction: column;"></div>
+  <script>
+        // ========================================
+        // KONFIGURASI - URL SUDAH TERUPDATE
+        // ========================================
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzMUTYy59Xv1RLi6oIca_FXpB4-lGz74pAI-0mzy4VQsZL0tf4OuAZI-_zdQ9PDvRin/exec';
+        
+        // ========================================
+        // STATE MANAGEMENT
+        // ========================================
+        let currentMenu = 'beranda';
+        let showModal = false;
+        let modalType = '';
+        let modalData = {};
+        let allData = {
+            absensi: [],
+            penilaian: [],
+            perilaku: [],
+            inventaris: [],
+            kejadian: [],
+            jadwal: [],
+            pengumuman: [],
+            administrasi: [],
+            siswa: [],
+            statistik: {}
+        };
+
+        const studentList = [
+            'AFIF AWAL SAID',
+            'AIDA D\'MY TREE RAMADANI',
+            'AINI INDAH PUTRI',
+            'ANANDA DZAKIRA',
+            'ARYA REVAL DYANSYAH',
+            'ASHYFA MEYLANI',
+            'AYUNA ADELIA LAILANI',
+            'AMANDA ADRILIA',
+            'AZKA IRVI ANANDA',
+            'CHANDRA JUNDY PRATAMA',
+            'DEBBY QEISYA ATHIYA AFANDHA',
+            'FAJRUL IKHSAN',
+            'HABIB AKBAR SAPUTRA',
+            'IRSYAD AL BAIHAQI',
+            'KHAIRUNISA AZZAHRA',
+            'MEI KHUSNUL KHATIMAH',
+            'MUHAMMAD ABYAN ANNAFIS',
+            'MUHAMMAD ADITYA',
+            'NISYA AMIRAH ZAHRA',
+            'NUR FATHIYATURAHMA',
+            'NUR KHUSNIA MU\'MINA',
+            'NUR SAKHIRA ABDIS',
+            'PERMADI',
+            'RASYID AKMAL AZKA',
+            'RIFAYA ANANDA',
+            'YUDHA ALVARO'
+        ];
+
+        // Daftar lengkap dokumen administrasi
+        const administrasiSections = [
+            {
+                title: 'A. Administrasi Perencanaan Pembelajaran',
+                icon: '📘',
+                category: 'A',
+                items: [
+                    'Kurikulum Operasional Satuan Pendidikan (KOSP)',
+                    'Analisis Tujuan Pembelajaran (ATP)',
+                    'Capaian Pembelajaran (CP)',
+                    'Modul Ajar / RPP',
+                    'Pemetaan Alur Tujuan Pembelajaran',
+                    'Pemetaan Kompetensi',
+                    'Kalender Pendidikan',
+                    'Agenda Mengajar'
+                ]
+            },
+            {
+                title: 'B. Administrasi Kelas',
+                icon: '📗',
+                category: 'B',
+                items: [
+                    'Daftar Siswa',
+                    'Denah Tempat Duduk',
+                    'Jadwal Pelajaran',
+                    'Papan Struktur Organisasi Kelas',
+                    'Pembagian Kelompok Belajar',
+                    'Pelaporan Kejadian di kelas',
+                    'Data Prestasi Siswa',
+                    'Data Poin Pelanggaran & Penghargaan'
+                ]
+            },
+            {
+                title: 'C. Administrasi Penilaian',
+                icon: '📙',
+                category: 'C',
+                items: [
+                    'Kisi-kisi penilaian',
+                    'Instrumen penilaian (lembar soal, rubrik, observasi, unjuk kerja)',
+                    'Daftar nilai harian',
+                    'Nilai PTS / UTS',
+                    'Nilai PAS / PAT',
+                    'Rekap penilaian akhir semester',
+                    'Analisis soal',
+                    'Kriteria Ketuntasan Minimal (KKM)',
+                    'Jurnal remedial dan pengayaan'
+                ]
+            },
+            {
+                title: 'D. Administrasi Evaluasi & Laporan',
+                icon: '📕',
+                category: 'D',
+                items: [
+                    'Jurnal Refleksi Guru',
+                    'Rekap Kehadiran',
+                    'Laporan Perkembangan Siswa',
+                    'Laporan Hasil Belajar / Raport',
+                    'Rekap Style Belajar',
+                    'Catatan Khusus Siswa'
+                ]
+            },
+            {
+                title: 'E. Administrasi Kesiswaan',
+                icon: '📚',
+                category: 'E',
+                items: [
+                    'Buku Catatan Perilaku',
+                    'Pemetaan Karakter',
+                    'Buku Konsultasi Orang Tua',
+                    'Surat Izin',
+                    'Buku Penghubung'
+                ]
+            },
+            {
+                title: 'F. Administrasi Sekolah',
+                icon: '📂',
+                category: 'F',
+                items: [
+                    'Program Kerja Tahunan Guru',
+                    'Notulen Rapat',
+                    'Surat Tugas',
+                    'Berita Acara (ujian, kegiatan, rapat)',
+                    'Dokumen Kegiatan Ekstrakurikuler',
+                    'Data Inventaris Kelas',
+                    'Laporan Kinerja Guru'
+                ]
+            },
+            {
+                title: 'G. Administrasi Pembelajaran Harian',
+                icon: '📄',
+                category: 'G',
+                items: [
+                    'Jurnal Mengajar Harian',
+                    'Catatan Kendala Pembelajaran',
+                    'Rencana Tindak Lanjut',
+                    'Dokumentasi Pembelajaran (foto/video)'
+                ]
+            }
+        ];
+
+        // ========================================
+        // API FUNCTIONS
+        // ========================================
+        async function callAPI(action, payload = null, sheet = null) {
+            try {
+                const requestData = {
+                    action: action,
+                    payload: payload,
+                    sheet: sheet
+                };
+
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                // Karena mode no-cors, kita tidak bisa membaca response
+                // Kita assume sukses dan refresh data
+                return { success: true };
+            } catch (error) {
+                console.error('API Error:', error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        async function loadAllData() {
+            showNotification('Memuat data...', 'info');
+            
+            try {
+                // Cek apakah URL sudah diganti
+                if (WEB_APP_URL === 'PASTE_URL_WEB_APP_ANDA_DI_SINI') {
+                    showNotification('⚠️ URL Web App belum diganti! Lihat baris 193', 'error');
+                    return;
+                }
+
+                // Load data satu per satu dengan error handling
+                const loadData = async (action) => {
+                    try {
+                        const response = await fetch(WEB_APP_URL + '?action=' + action);
+                        if (!response.ok) throw new Error('HTTP error');
+                        const result = await response.json();
+                        return Array.isArray(result) ? result : (result.error ? [] : result);
+                    } catch (err) {
+                        console.error(`Error loading ${action}:`, err);
+                        return [];
+                    }
+                };
+
+                // Load semua data
+                allData.absensi = await loadData('get_all_absensi_siswa');
+                allData.penilaian = await loadData('get_all_penilaian');
+                allData.perilaku = await loadData('get_all_perilaku');
+                allData.inventaris = await loadData('get_all_inventaris');
+                allData.kejadian = await loadData('get_all_kejadian');
+                allData.jadwal = await loadData('get_all_jadwal');
+                allData.pengumuman = await loadData('get_all_pengumuman');
+                allData.administrasi = await loadData('get_all_administrasi');
+                allData.siswa = await loadData('get_all_siswa');
+                allData.statistik = await loadData('get_statistik');
+
+                renderApp();
+                showNotification('      Data berhasil dimuat!', 'success');
+            } catch (error) {
+                console.error('Load data error:', error);
+                showNotification('    Gagal memuat data. Periksa URL Web App!', 'error');
+            }
+        }
+
+        // ========================================
+        // RENDER FUNCTIONS
+        // ========================================
+        function renderApp() {
+            const app = document.getElementById('app');
+            
+            app.innerHTML = `
+                <div style="display: flex; height: 100%; background: #f3f4f6;">
+                    <!-- Sidebar -->
+                    <div style="width: 280px; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.05); overflow-y: auto;">
+                        <div class="gradient-bg" style="padding: 32px 24px; text-align: center;">
+                            <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 16px; overflow: hidden; border: 3px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                <img src="https://iili.io/fd2p6Zv.md.jpg" alt="Foto Guru" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 40px;\'>👨‍🏫</div>';">
+                            </div>
+                            <h2 style="color: white; margin: 0 0 8px 0; font-size: 18px;">Junid, S.Pd</h2>
+                            <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 14px;">Kelas 4B</p>
+                            <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 12px;">SDN 008 Purnama</p>
+                        </div>
+                        
+                        <nav style="padding: 24px 0;">
+                            ${renderMenuItem('beranda', '🏠', 'Beranda')}
+                            ${renderMenuItem('administrasi', '   ', 'Administrasi')}
+                            ${renderMenuItem('absensi', '✓', 'Absensi Digital')}
+                            ${renderMenuItem('penilaian', '📊', 'Penilaian')}
+                            ${renderMenuItem('perilaku', '⭐', 'Catatan Perilaku')}
+                            ${renderMenuItem('inventaris', '📦', 'Inventaris Kelas')}
+                            ${renderMenuItem('kejadian', '📝', 'Buku Kejadian')}
+                            ${renderMenuItem('jadwal', '📅', 'Jadwal & Agenda')}
+                            ${renderMenuItem('pengumuman', '📢', 'Pengumuman')}
+                        </nav>
+                    </div>
+
+                    <!-- Main Content -->
+                    <div style="flex: 1; overflow-y: auto;">
+                        <div style="background: white; padding: 24px 32px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                            <h1 style="margin: 0; color: #1f2937; font-size: 28px;">${getMenuTitle()}</h1>
+                            <p style="margin: 8px 0 0 0; color: #6b7280; font-size: 14px;">${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        </div>
+                        
+                        <div style="padding: 32px;">
+                            ${renderContent()}
+                        </div>
+                    </div>
+                </div>
+
+                ${showModal ? renderModal() : ''}
+            `;
+
+            attachEventListeners();
+        }
+
+        function renderMenuItem(menuId, icon, label) {
+            const isActive = currentMenu === menuId;
+            const activeStyle = isActive ? 'background: linear-gradient(90deg, #667eea15 0%, #764ba215 100%); border-left: 4px solid #667eea;' : '';
+            const textColor = isActive ? '#667eea' : '#1f2937';
+            
+            return `
+                <div class="menu-button" data-menu="${menuId}" style="padding: 16px 24px; cursor: pointer; ${activeStyle} display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">${icon}</span>
+                    <span style="color: ${textColor}; font-weight: ${isActive ? '600' : '500'}; font-size: 14px;">${label}</span>
+                </div>
+            `;
+        }
+
+        function getMenuTitle() {
+            const titles = {
+                beranda: 'Dashboard Administrasi Guru',
+                administrasi: 'Administrasi Guru',
+                absensi: 'Absensi Digital',
+                penilaian: 'Penilaian',
+                perilaku: 'Catatan Perilaku',
+                inventaris: 'Inventaris Kelas',
+                kejadian: 'Buku Kejadian',
+                jadwal: 'Jadwal & Agenda',
+                pengumuman: 'Pengumuman'
+            };
+            return titles[currentMenu] || 'Dashboard';
+        }
+
+        function renderContent() {
+            switch(currentMenu) {
+                case 'beranda': return renderBeranda();
+                case 'administrasi': return renderAdministrasi();
+                case 'absensi': return renderAbsensi();
+                case 'penilaian': return renderPenilaian();
+                case 'perilaku': return renderPerilaku();
+                case 'inventaris': return renderInventaris();
+                case 'kejadian': return renderKejadian();
+                case 'jadwal': return renderJadwal();
+                case 'pengumuman': return renderPengumuman();
+                default: return renderBeranda();
+            }
+        }
+
+        function renderBeranda() {
+            const stats = allData.statistik;
+            
+            return `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                    ${renderStatCard('👥', 'Total Siswa', (stats.total_siswa || 0).toString(), '#667eea')}
+                    ${renderStatCard('✓', 'Hadir Hari Ini', (stats.hadir_hari_ini || 0).toString(), '#10b981')}
+                    ${renderStatCard('⏰', 'Terlambat', (stats.terlambat_hari_ini || 0).toString(), '#f59e0b')}
+                    ${renderStatCard('🏥', 'Sakit/Izin', ((stats.sakit_hari_ini || 0) + (stats.izin_hari_ini || 0)).toString(), '#ef4444')}
+                </div>
+
+                <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 24px;">
+                    <h3 style="margin: 0 0 16px 0; color: #1f2937; font-size: 18px;">📊 Ringkasan Penilaian</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div style="padding: 20px; background: #dbeafe; border-radius: 8px;">
+                            <div style="font-size: 32px; color: #2563eb; font-weight: 700; margin-bottom: 8px;">${stats.rata_rata_nilai || 0}</div>
+                            <div style="color: #1e40af; font-size: 14px;">Rata-rata Kelas</div>
+                        </div>
+                        <div style="padding: 20px; background: #d1fae5; border-radius: 8px;">
+                            <div style="font-size: 32px; color: #059669; font-weight: 700; margin-bottom: 8px;">+${stats.poin_positif || 0}</div>
+                            <div style="color: #065f46; font-size: 14px;">Poin Positif</div>
+                        </div>
+                        <div style="padding: 20px; background: #fee2e2; border-radius: 8px;">
+                            <div style="font-size: 32px; color: #dc2626; font-weight: 700; margin-bottom: 8px;">-${stats.poin_negatif || 0}</div>
+                            <div style="color: #991b1b; font-size: 14px;">Poin Negatif</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                    <h3 style="margin: 0 0 16px 0; color: #1f2937; font-size: 18px;">🔄 Sinkronisasi Data</h3>
+                    <button class="btn-primary" onclick="loadAllData()">🔄 Refresh Data dari Google Sheets</button>
+                    <p style="margin: 12px 0 0 0; color: #6b7280; font-size: 14px;">Terakhir dimuat: ${new Date().toLocaleString('id-ID')}</p>
+                </div>
+            `;
+        }
+
+        function renderStatCard(icon, label, value, color) {
+            return `
+                <div class="stat-card card-hover">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="width: 64px; height: 64px; background: ${color}15; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                            ${icon}
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="color: #6b7280; font-size: 14px; margin-bottom: 4px;">${label}</div>
+                            <div style="color: #1f2937; font-size: 32px; font-weight: 700;">${value}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAdministrasi() {
+            const administrasiData = allData.administrasi;
+            
+            // Jika ada folder yang dipilih, tampilkan isi folder
+            if (window.selectedFolder) {
+                return renderFolderContent(window.selectedFolder);
+            }
+            
+            // Tampilkan grid folder
+            return `
+                <div style="margin-bottom: 24px;">
+                    <p style="color: #6b7280; font-size: 14px; margin: 0;">💡 Klik folder untuk melihat dan mengelola dokumen di dalamnya</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+                    ${administrasiSections.map(section => {
+                        const sectionDocs = administrasiData.filter(d => d.Kategori === section.category);
+                        const totalDocs = section.items.length;
+                        const uploadedDocs = sectionDocs.length;
+                        const progress = Math.round((uploadedDocs / totalDocs) * 100);
+                        
+                        return `
+                            <div class="folder-card card-hover" data-action="open-folder" data-category="${section.category}" style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); cursor: pointer; border: 2px solid transparent; transition: all 0.3s ease;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 64px; margin-bottom: 16px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));">📁</div>
+                                    <h3 style="margin: 0 0 8px 0; color: #1f2937; font-size: 16px; font-weight: 600; line-height: 1.4;">${section.title}</h3>
+                                    
+                                    <div style="margin: 16px 0; background: #f3f4f6; border-radius: 8px; padding: 12px;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                            <span style="color: #6b7280; font-size: 12px;">Progress</span>
+                                            <span style="color: #1f2937; font-size: 12px; font-weight: 600;">${uploadedDocs}/${totalDocs}</span>
+                                        </div>
+                                        <div style="width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden;">
+                                            <div style="width: ${progress}%; height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s ease;"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <span class="badge" style="background: ${progress === 100 ? '#10b981' : progress > 0 ? '#f59e0b' : '#6b7280'}20; color: ${progress === 100 ? '#10b981' : progress > 0 ? '#f59e0b' : '#6b7280'}; font-size: 12px;">
+                                        ${progress === 100 ? '✓ Lengkap' : progress > 0 ? 'Dalam Proses' : 'Belum Dimulai'}
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderFolderContent(categoryCode) {
+            const section = administrasiSections.find(s => s.category === categoryCode);
+            if (!section) return '';
+            
+            const sectionDocs = allData.administrasi.filter(d => d.Kategori === categoryCode);
+            
+            return `
+                <div style="margin-bottom: 24px;">
+                    <button class="btn-secondary" data-action="back-to-folders" style="margin-bottom: 16px;">
+                        ← Kembali ke Daftar Folder
+                    </button>
+                    
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 24px; color: white; display: flex; align-items: center; gap: 16px;">
+                        <div style="font-size: 48px;">${section.icon}</div>
+                        <div style="flex: 1;">
+                            <h2 style="margin: 0 0 8px 0; font-size: 24px;">${section.title}</h2>
+                            <p style="margin: 0; opacity: 0.9; font-size: 14px;">${sectionDocs.length} dari ${section.items.length} dokumen telah diunggah</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 16px;">
+                    ${section.items.map(item => {
+                        const doc = sectionDocs.find(d => d.Nama_Dokumen === item);
+                        return `
+                            <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid ${doc ? '#10b981' : '#e5e7eb'};">
+                                <div style="display: flex; justify-content: space-between; align-items: start; gap: 16px;">
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                            <span style="font-size: 24px;">${doc ? '📄' : '📋'}</span>
+                                            <h4 style="margin: 0; color: #1f2937; font-size: 16px; font-weight: 600;">${item}</h4>
+                                        </div>
+                                        
+                                        ${doc ? `
+                                            <div style="margin-top: 12px; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                                                ${doc.Deskripsi ? `
+                                                    <div style="margin-bottom: 8px;">
+                                                        <span style="color: #6b7280; font-size: 12px; font-weight: 500;">Deskripsi:</span>
+                                                        <p style="margin: 4px 0 0 0; color: #1f2937; font-size: 14px;">${doc.Deskripsi}</p>
+                                                    </div>
+                                                ` : ''}
+                                                ${doc.Link_Dokumen ? `
+                                                    <div style="margin-top: 8px;">
+                                                        <a href="${doc.Link_Dokumen}" target="_blank" rel="noopener noreferrer" class="btn-small" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                                                            🔗 Buka Dokumen
+                                                        </a>
+                                                    </div>
+                                                ` : ''}
+                                                ${doc.File_Uploaded ? `
+                                                    <div style="margin-top: 8px; padding: 8px; background: #ecfdf5; border-radius: 6px; border: 1px solid #10b981;">
+                                                        <span style="color: #059669; font-size: 12px; font-weight: 500;">✓ File terupload</span>
+                                                    </div>
+                                                ` : ''}
+                                            </div>
+                                        ` : `
+                                            <p style="margin: 8px 0 0 0; color: #6b7280; font-size: 13px;">Belum ada dokumen yang diunggah</p>
+                                        `}
+                                    </div>
+                                    
+                                    <div style="display: flex; flex-direction: column; gap: 8px; min-width: 140px;">
+                                        ${!doc ? `
+                                            <button class="btn-primary" data-action="upload-doc" data-item="${item}" data-category="${section.category}" style="font-size: 13px; padding: 10px 16px; width: 100%;">
+                                                📤 Upload File
+                                            </button>
+                                        ` : `
+                                            <button class="btn-secondary" data-action="edit-doc" data-id="${doc.ID}" data-item="${item}" data-category="${section.category}" style="font-size: 13px; padding: 10px 16px; width: 100%;">
+                                                ✏️ Edit
+                                            </button>
+                                            <button class="btn-danger" data-action="delete-administrasi" data-id="${doc.ID}" style="font-size: 13px; padding: 10px 16px; width: 100%;">
+                                                🗑️ Hapus
+                                            </button>
+                                        `}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderAbsensi() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayAbsensi = allData.absensi.filter(d => {
+                const itemDate = new Date(d.Tanggal).toISOString().split('T')[0];
+                return itemDate === today;
+            });
+            
+            return `
+                <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+                    <input type="date" id="absensi-date" class="input-field" value="${today}" style="width: 200px;">
+                    <button class="btn-primary" data-action="hadir-semua">✓ Hadir Semua</button>
+                    <button class="btn-secondary" data-action="simpan-absensi">💾 Simpan ke Google Sheets</button>
+                </div>
+
+                <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">No</th>
+                                <th>Nama Siswa</th>
+                                <th style="width: 150px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="absensi-tbody">
+                            ${studentList.map((student, index) => {
+                                const existing = todayAbsensi.find(d => d.Nama_Siswa === student);
+                                const status = existing ? existing.Status : 'H';
+                                return `
+                                    <tr>
+                                        <td style="text-align: center;">${index + 1}</td>
+                                        <td>${student}</td>
+                                        <td style="padding: 8px;">
+                                            <select class="input-field absensi-status" data-student="${student}" style="padding: 8px 12px;">
+                                                <option value="H" ${status === 'H' ? 'selected' : ''}>Hadir</option>
+                                                <option value="S" ${status === 'S' ? 'selected' : ''}>Sakit</option>
+                                                <option value="I" ${status === 'I' ? 'selected' : ''}>Izin</option>
+                                                <option value="A" ${status === 'A' ? 'selected' : ''}>Alpha</option>
+                                                <option value="T" ${status === 'T' ? 'selected' : ''}>Terlambat</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderPenilaian() {
+            return `
+                <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+                    <input type="text" id="mapel-name" class="input-field" placeholder="Nama Mata Pelajaran" style="width: 300px;">
+                    <button class="btn-secondary" data-action="simpan-nilai">💾 Simpan Nilai ke Google Sheets</button>
+                </div>
+
+                <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 24px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">No</th>
+                                <th>Nama Siswa</th>
+                                <th style="width: 150px;">Nilai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${studentList.map((student, index) => `
+                                <tr>
+                                    <td style="text-align: center;">${index + 1}</td>
+                                    <td>${student}</td>
+                                    <td style="padding: 8px;">
+                                        <input type="number" class="input-field nilai-input" data-student="${student}" min="0" max="100" placeholder="0-100" style="padding: 8px 12px;">
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                ${allData.penilaian.length > 0 ? `
+                    <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                        <h3 style="margin: 0 0 16px 0;">Riwayat Nilai</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama Siswa</th>
+                                    <th>Mata Pelajaran</th>
+                                    <th>Nilai</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allData.penilaian.slice(-20).reverse().map(item => `
+                                    <tr>
+                                        <td>${item.Nama_Siswa}</td>
+                                        <td>${item.Mata_Pelajaran}</td>
+                                        <td style="font-weight: 600; color: ${item.Nilai >= 75 ? '#10b981' : '#ef4444'};">${item.Nilai}</td>
+                                        <td>
+                                            <span class="badge" style="background: ${item.Nilai >= 75 ? '#10b981' : '#ef4444'}20; color: ${item.Nilai >= 75 ? '#10b981' : '#ef4444'};">
+                                                ${item.Nilai >= 75 ? 'Tuntas' : 'Belum Tuntas'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn-danger" data-action="delete-penilaian" data-id="${item.ID}">Hapus</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function renderPerilaku() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            return `
+                <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+                    <input type="date" id="perilaku-date" class="input-field" value="${today}" style="width: 200px;">
+                    <input type="text" id="perilaku-category" class="input-field" placeholder="Kategori" style="width: 200px;">
+                    <button class="btn-secondary" data-action="simpan-perilaku">💾 Simpan ke Google Sheets</button>
+                </div>
+
+                <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">No</th>
+                                <th>Nama Siswa</th>
+                                <th>Deskripsi</th>
+                                <th style="width: 120px;">Poin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${studentList.map((student, index) => `
+                                <tr>
+                                    <td style="text-align: center;">${index + 1}</td>
+                                    <td>${student}</td>
+                                    <td style="padding: 8px;">
+                                        <input type="text" class="input-field perilaku-desc" data-student="${student}" placeholder="Deskripsi perilaku" style="padding: 8px 12px;">
+                                    </td>
+                                    <td style="padding: 8px;">
+                                        <input type="number" class="input-field perilaku-poin" data-student="${student}" placeholder="+/-" style="padding: 8px 12px;">
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderInventaris() {
+            return `
+                <div style="margin-bottom: 24px;">
+                    <button class="btn-primary" data-action="add-inventaris">+ Tambah Barang</button>
+                </div>
+
+                ${allData.inventaris.length === 0 ? `
+                    <div style="text-align: center; padding: 60px 20px; color: #9ca3af;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">📦</div>
+                        <h3 style="color: #1f2937; margin: 0 0 8px 0; font-size: 18px;">Belum Ada Data Inventaris</h3>
+                        <p style="margin: 0; font-size: 14px;">Klik tombol di atas untuk menambahkan barang pertama</p>
+                    </div>
+                ` : `
+                    <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama Barang</th>
+                                    <th>Kondisi</th>
+                                    <th>Jumlah</th>
+                                    <th>Tanggal Pembelian</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allData.inventaris.map(item => `
+                                    <tr>
+                                        <td>${item.Nama_Barang}</td>
+                                        <td>
+                                            <span class="badge" style="background: ${getConditionColor(item.Kondisi)}20; color: ${getConditionColor(item.Kondisi)};">
+                                                ${item.Kondisi}
+                                            </span>
+                                        </td>
+                                        <td>${item.Jumlah || 1}</td>
+                                        <td>${new Date(item.Tanggal_Pembelian).toLocaleDateString('id-ID')}</td>
+                                        <td>
+                                            <button class="btn-danger" data-action="delete-inventaris" data-id="${item.ID}">Hapus</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `}
+            `;
+        }
+
+        function renderKejadian() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            return `
+                <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+                    <input type="date" id="kejadian-date" class="input-field" value="${today}" style="width: 200px;">
+                    <input type="text" id="kejadian-category" class="input-field" placeholder="Kategori" style="width: 200px;">
+                    <button class="btn-secondary" data-action="simpan-kejadian">💾 Simpan ke Google Sheets</button>
+                </div>
+
+                <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">No</th>
+                                <th>Nama Siswa</th>
+                                <th>Deskripsi Kejadian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${studentList.map((student, index) => `
+                                <tr>
+                                    <td style="text-align: center;">${index + 1}</td>
+                                    <td>${student}</td>
+                                    <td style="padding: 8px;">
+                                        <input type="text" class="input-field kejadian-desc" data-student="${student}" placeholder="Deskripsi kejadian" style="padding: 8px 12px;">
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderJadwal() {
+            return `
+                <div style="margin-bottom: 24px;">
+                    <button class="btn-primary" data-action="add-jadwal">+ Tambah Jadwal/Agenda</button>
+                </div>
+
+                ${allData.jadwal.length === 0 ? `
+                    <div style="text-align: center; padding: 60px 20px; color: #9ca3af;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">📅</div>
+                        <h3 style="color: #1f2937; margin: 0 0 8px 0; font-size: 18px;">Belum Ada Jadwal/Agenda</h3>
+                        <p style="margin: 0; font-size: 14px;">Klik tombol di atas untuk menambahkan jadwal pertama</p>
+                    </div>
+                ` : `
+                    <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Waktu</th>
+                                    <th>Judul Kegiatan</th>
+                                    <th>Deskripsi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${allData.jadwal.map(item => `
+                                    <tr>
+                                        <td>${new Date(item.Tanggal).toLocaleDateString('id-ID')}</td>
+                                        <td>${item.Waktu}</td>
+                                        <td style="font-weight: 600;">${item.Judul_Kegiatan}</td>
+                                        <td>${item.Deskripsi || '-'}</td>
+                                        <td>
+                                            <button class="btn-danger" data-action="delete-jadwal" data-id="${item.ID}">Hapus</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `}
+            `;
+        }
+
+        function renderPengumuman() {
+            return `
+                <div style="margin-bottom: 24px;">
+                    <button class="btn-primary" data-action="add-pengumuman">+ Tambah Pengumuman</button>
+                </div>
+
+                ${allData.pengumuman.length === 0 ? `
+                    <div style="text-align: center; padding: 60px 20px; color: #9ca3af;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">📢</div>
+                        <h3 style="color: #1f2937; margin: 0 0 8px 0; font-size: 18px;">Belum Ada Pengumuman</h3>
+                        <p style="margin: 0; font-size: 14px;">Klik tombol di atas untuk menambahkan pengumuman pertama</p>
+                    </div>
+                ` : `
+                    <div style="display: grid; gap: 20px;">
+                        ${allData.pengumuman.map(item => `
+                            <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-left: 4px solid #667eea;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                    <h3 style="margin: 0; color: #1f2937; font-size: 18px;">${item.Judul_Pengumuman}</h3>
+                                    <button class="btn-danger" data-action="delete-pengumuman" data-id="${item.ID}">Hapus</button>
+                                </div>
+                                <p style="margin: 0 0 12px 0; color: #6b7280; font-size: 14px; line-height: 1.6;">${item.Isi_Pengumuman}</p>
+                                <div style="display: flex; gap: 16px; color: #6b7280; font-size: 12px;">
+                                    <span>📅 ${new Date(item.Tanggal).toLocaleDateString('id-ID')}</span>
+                                    ${item.Waktu_Pengumuman ? `<span>🕐 ${item.Waktu_Pengumuman}</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        function renderModal() {
+            let content = '';
+
+            switch(modalType) {
+                case 'upload-doc':
+                case 'edit-doc':
+                case 'add-specific-doc':
+                    const itemName = modalData.item || '';
+                    const category = modalData.category || 'A';
+                    const existingDoc = modalData.existingDoc || null;
+                    const isEdit = modalType === 'edit-doc';
+                    
+                    content = `
+                        <h2 style="margin: 0 0 24px 0; color: #1f2937; font-size: 24px;">
+                            ${isEdit ? '✏️ Edit Dokumen' : '📤 Upload Dokumen'}
+                        </h2>
+                        <form id="modal-form">
+                            <input type="hidden" id="item-name" value="${itemName}">
+                            <input type="hidden" id="item-category" value="${category}">
+                            ${isEdit ? `<input type="hidden" id="doc-id" value="${modalData.id}">` : ''}
+                            
+                            <div style="margin-bottom: 20px; padding: 16px; background: #667eea10; border-radius: 8px;">
+                                <label style="display: block; margin-bottom: 4px; color: #6b7280; font-size: 12px;">Dokumen:</label>
+                                <div style="font-weight: 600; color: #1f2937; font-size: 14px;">${itemName}</div>
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="upload-method">Pilih Metode Upload</label>
+                                <select id="upload-method" class="input-field">
+                                    <option value="file">Upload File (Word/PDF)</option>
+                                    <option value="link">Link Google Drive/OneDrive</option>
+                                </select>
+                            </div>
+
+                            <div id="file-upload-section" style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="file-input">Upload File</label>
+                                <div style="border: 2px dashed #667eea; border-radius: 8px; padding: 32px; text-align: center; background: #f9fafb;">
+                                    <input type="file" id="file-input" accept=".doc,.docx,.pdf" style="display: none;">
+                                    <div id="file-upload-area" style="cursor: pointer;" onclick="document.getElementById('file-input').click()">
+                                        <div style="font-size: 48px; margin-bottom: 12px;">📁</div>
+                                        <p style="margin: 0 0 8px 0; color: #1f2937; font-weight: 500;">Klik untuk upload file</p>
+                                        <p style="margin: 0; color: #6b7280; font-size: 13px;">Format: .doc, .docx, .pdf (Maks. 10MB)</p>
+                                    </div>
+                                    <div id="file-selected" style="display: none; padding: 12px; background: #ecfdf5; border-radius: 6px; border: 1px solid #10b981; margin-top: 16px;">
+                                        <span style="color: #059669; font-size: 14px; font-weight: 500;">✓ File terpilih: <span id="file-name"></span></span>
+                                    </div>
+                                </div>
+                                <p style="margin: 12px 0 0 0; color: #6b7280; font-size: 12px;">
+                                    ⚠️ File akan di-encode dan disimpan di Google Sheets. Untuk file besar, disarankan menggunakan Link Google Drive.
+                                </p>
+                            </div>
+
+                            <div id="link-upload-section" style="margin-bottom: 20px; display: none;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="link">Link Dokumen</label>
+                                <input type="url" id="link" class="input-field" placeholder="https://drive.google.com/file/d/..." value="${existingDoc ? existingDoc.Link_Dokumen : ''}">
+                                <p style="margin: 8px 0 0 0; color: #6b7280; font-size: 12px;">
+                                    💡 Upload file ke Google Drive/OneDrive dan paste link share-nya di sini
+                                </p>
+                            </div>
+                            
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="description">Deskripsi / Catatan (Opsional)</label>
+                                <textarea id="description" class="input-field" rows="3" placeholder="Contoh: RPP Semester 1 - Tema 4" style="resize: vertical;">${existingDoc ? existingDoc.Deskripsi : ''}</textarea>
+                            </div>
+
+                            <div style="display: flex; gap: 12px;">
+                                <button type="submit" class="btn-primary" style="flex: 1;" id="submit-btn">
+                                    ${isEdit ? 'Update' : 'Simpan'}
+                                </button>
+                                <button type="button" class="btn-secondary" data-action="close-modal">Batal</button>
+                            </div>
+                        </form>
+                    `;
+                    break;
+
+                case 'add-inventaris':
+                    content = `
+                        <h2 style="margin: 0 0 24px 0; color: #1f2937; font-size: 24px;">Tambah Barang Inventaris</h2>
+                        <form id="modal-form">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="item-name">Nama Barang</label>
+                                <input type="text" id="item-name" class="input-field" required>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="condition">Kondisi</label>
+                                <select id="condition" class="input-field" required>
+                                    <option value="">Pilih Kondisi</option>
+                                    <option value="Baik">Baik</option>
+                                    <option value="Rusak Ringan">Rusak Ringan</option>
+                                    <option value="Rusak Berat">Rusak Berat</option>
+                                </select>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="jumlah">Jumlah</label>
+                                <input type="number" id="jumlah" class="input-field" value="1" min="1" required>
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="purchase-date">Tanggal Pembelian</label>
+                                <input type="date" id="purchase-date" class="input-field" required>
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button type="submit" class="btn-primary" style="flex: 1;">Simpan</button>
+                                <button type="button" class="btn-secondary" data-action="close-modal">Batal</button>
+                            </div>
+                        </form>
+                    `;
+                    break;
+
+                case 'add-jadwal':
+                    content = `
+                        <h2 style="margin: 0 0 24px 0; color: #1f2937; font-size: 24px;">Tambah Jadwal/Agenda</h2>
+                        <form id="modal-form">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="event-title">Judul Kegiatan</label>
+                                <input type="text" id="event-title" class="input-field" required>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="event-date">Tanggal</label>
+                                <input type="date" id="event-date" class="input-field" required value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="event-time">Waktu</label>
+                                <input type="time" id="event-time" class="input-field" required>
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="description">Deskripsi</label>
+                                <textarea id="description" class="input-field" rows="3" placeholder="Opsional"></textarea>
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button type="submit" class="btn-primary" style="flex: 1;">Simpan</button>
+                                <button type="button" class="btn-secondary" data-action="close-modal">Batal</button>
+                            </div>
+                        </form>
+                    `;
+                    break;
+
+                case 'add-pengumuman':
+                    content = `
+                        <h2 style="margin: 0 0 24px 0; color: #1f2937; font-size: 24px;">Tambah Pengumuman</h2>
+                        <form id="modal-form">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="event-title">Judul Pengumuman</label>
+                                <input type="text" id="event-title" class="input-field" required>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="description">Isi Pengumuman</label>
+                                <textarea id="description" class="input-field" required rows="5" style="resize: vertical;"></textarea>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="event-date">Tanggal</label>
+                                <input type="date" id="event-date" class="input-field" required value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; margin-bottom: 8px; color: #1f2937; font-weight: 500; font-size: 14px;" for="event-time">Waktu (Opsional)</label>
+                                <input type="time" id="event-time" class="input-field">
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button type="submit" class="btn-primary" style="flex: 1;">Simpan</button>
+                                <button type="button" class="btn-secondary" data-action="close-modal">Batal</button>
+                            </div>
+                        </form>
+                    `;
+                    break;
+            }
+
+            return `
+                <div class="modal-overlay">
+                    <div class="modal-content">
+                        ${content}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========================================
+        // EVENT HANDLERS
+        // ========================================
+        function attachEventListeners() {
+            // Menu navigation
+            document.querySelectorAll('[data-menu]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentMenu = btn.dataset.menu;
+                    renderApp();
+                });
+            });
+
+            // Open folder
+            document.querySelectorAll('[data-action="open-folder"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    window.selectedFolder = btn.dataset.category;
+                    renderApp();
+                });
+            });
+
+            // Back to folders
+            const backBtn = document.querySelector('[data-action="back-to-folders"]');
+            if (backBtn) {
+                backBtn.addEventListener('click', () => {
+                    window.selectedFolder = null;
+                    renderApp();
+                });
+            }
+
+            // Upload doc button
+            document.querySelectorAll('[data-action="upload-doc"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modalType = 'upload-doc';
+                    modalData = {
+                        item: btn.dataset.item,
+                        category: btn.dataset.category
+                    };
+                    showModal = true;
+                    renderApp();
+                });
+            });
+
+            // Edit doc button
+            document.querySelectorAll('[data-action="edit-doc"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const existingDoc = allData.administrasi.find(d => d.ID === btn.dataset.id);
+                    modalType = 'edit-doc';
+                    modalData = {
+                        id: btn.dataset.id,
+                        item: btn.dataset.item,
+                        category: btn.dataset.category,
+                        existingDoc: existingDoc
+                    };
+                    showModal = true;
+                    renderApp();
+                });
+            });
+
+            // Modal trigger - add specific doc
+            document.querySelectorAll('[data-action="add-specific-doc"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    modalType = 'add-specific-doc';
+                    modalData = {
+                        item: btn.dataset.item,
+                        category: btn.dataset.category
+                    };
+                    showModal = true;
+                    renderApp();
+                });
+            });
+
+            // Modal triggers - other
+            document.querySelectorAll('[data-action^="add-"]').forEach(btn => {
+                const action = btn.dataset.action;
+                if (action !== 'add-specific-doc') {
+                    btn.addEventListener('click', (e) => {
+                        modalType = action;
+                        modalData = {};
+                        showModal = true;
+                        renderApp();
+                    });
+                }
+            });
+
+            // Close modal
+            const closeModalBtn = document.querySelector('[data-action="close-modal"]');
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', () => {
+                    showModal = false;
+                    modalType = '';
+                    modalData = {};
+                    renderApp();
+                });
+            }
+
+            // Form submit
+            const form = document.getElementById('modal-form');
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await handleFormSubmit();
+                });
+
+                // Toggle upload method
+                const uploadMethodSelect = document.getElementById('upload-method');
+                if (uploadMethodSelect) {
+                    uploadMethodSelect.addEventListener('change', (e) => {
+                        const fileSection = document.getElementById('file-upload-section');
+                        const linkSection = document.getElementById('link-upload-section');
+                        
+                        if (e.target.value === 'file') {
+                            fileSection.style.display = 'block';
+                            linkSection.style.display = 'none';
+                        } else {
+                            fileSection.style.display = 'none';
+                            linkSection.style.display = 'block';
+                        }
+                    });
+                }
+
+                // File input handler
+                const fileInput = document.getElementById('file-input');
+                if (fileInput) {
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            // Check file size (10MB)
+                            if (file.size > 10 * 1024 * 1024) {
+                                showNotification('⚠️ File terlalu besar! Maksimal 10MB. Gunakan Link Google Drive untuk file besar.', 'error');
+                                fileInput.value = '';
+                                return;
+                            }
+
+                            // Check file type
+                            const allowedTypes = ['.doc', '.docx', '.pdf'];
+                            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+                            if (!allowedTypes.includes(fileExt)) {
+                                showNotification('⚠️ Format file tidak didukung! Gunakan .doc, .docx, atau .pdf', 'error');
+                                fileInput.value = '';
+                                return;
+                            }
+
+                            document.getElementById('file-name').textContent = file.name;
+                            document.getElementById('file-selected').style.display = 'block';
+                            document.getElementById('file-upload-area').style.display = 'none';
+                        }
+                    });
+                }
+            }
+
+            // Hadir semua button
+            const hadirSemuaBtn = document.querySelector('[data-action="hadir-semua"]');
+            if (hadirSemuaBtn) {
+                hadirSemuaBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.absensi-status').forEach(select => {
+                        select.value = 'H';
+                    });
+                });
+            }
+
+            // Simpan absensi
+            const simpanAbsensiBtn = document.querySelector('[data-action="simpan-absensi"]');
+            if (simpanAbsensiBtn) {
+                simpanAbsensiBtn.addEventListener('click', async () => {
+                    await handleSimpanAbsensi();
+                });
+            }
+
+            // Simpan nilai
+            const simpanNilaiBtn = document.querySelector('[data-action="simpan-nilai"]');
+            if (simpanNilaiBtn) {
+                simpanNilaiBtn.addEventListener('click', async () => {
+                    await handleSimpanNilai();
+                });
+            }
+
+            // Simpan perilaku
+            const simpanPerilakuBtn = document.querySelector('[data-action="simpan-perilaku"]');
+            if (simpanPerilakuBtn) {
+                simpanPerilakuBtn.addEventListener('click', async () => {
+                    await handleSimpanPerilaku();
+                });
+            }
+
+            // Simpan kejadian
+            const simpanKejadianBtn = document.querySelector('[data-action="simpan-kejadian"]');
+            if (simpanKejadianBtn) {
+                simpanKejadianBtn.addEventListener('click', async () => {
+                    await handleSimpanKejadian();
+                });
+            }
+
+            // Delete buttons
+            document.querySelectorAll('[data-action^="delete-"]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const action = btn.dataset.action;
+                    const id = btn.dataset.id;
+                    await handleDelete(action, id);
+                });
+            });
+        }
+
+        async function handleSimpanAbsensi() {
+            const date = document.getElementById('absensi-date').value;
+            const statusSelects = document.querySelectorAll('.absensi-status');
+            
+            if (!date) {
+                showNotification('Pilih tanggal terlebih dahulu', 'error');
+                return;
+            }
+
+            const submitBtn = document.querySelector('[data-action="simpan-absensi"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+            showNotification('Menyimpan absensi ke Google Sheets...', 'info');
+            
+            let successCount = 0;
+            const now = new Date();
+            const waktuInput = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            for (const select of statusSelects) {
+                try {
+                    // Kirim data ke Google Sheets dengan format yang sesuai kolom
+                    const payload = {
+                        action: 'create_absensi',
+                        tanggal: date,
+                        nama_siswa: select.dataset.student,
+                        kelas: 'Kelas 4B',
+                        status: select.value,
+                        keterangan: '',
+                        waktu_input: waktuInput
+                    };
+                    
+                    const params = new URLSearchParams();
+                    for (const key in payload) {
+                        params.append(key, payload[key]);
+                    }
+                    
+                    const response = await fetch(WEB_APP_URL + '?' + params.toString(), {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    
+                    successCount++;
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                } catch (error) {
+                    console.error('Error saving absensi:', error);
+                }
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = '💾 Simpan ke Google Sheets';
+            
+            if (successCount > 0) {
+                showNotification(`✅ ${successCount} data absensi berhasil disimpan!`, 'success');
+                setTimeout(() => loadAllData(), 1500);
+            } else {
+                showNotification('❌ Gagal menyimpan data. Periksa URL Web App!', 'error');
+            }
+        }
+
+        async function handleSimpanNilai() {
+            const mapel = document.getElementById('mapel-name').value;
+            const nilaiInputs = document.querySelectorAll('.nilai-input');
+            
+            if (!mapel) {
+                showNotification('Masukkan nama mata pelajaran terlebih dahulu', 'error');
+                return;
+            }
+
+            const dataArray = [];
+            nilaiInputs.forEach(input => {
+                if (input.value && input.value !== '') {
+                    dataArray.push({
+                        student: input.dataset.student,
+                        nilai: parseFloat(input.value)
+                    });
+                }
+            });
+
+            if (dataArray.length === 0) {
+                showNotification('Tidak ada nilai yang diinput', 'error');
+                return;
+            }
+
+            const submitBtn = document.querySelector('[data-action="simpan-nilai"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+            showNotification('Menyimpan nilai ke Google Sheets...', 'info');
+            
+            let successCount = 0;
+            const today = new Date().toISOString().split('T')[0];
+            
+            for (const data of dataArray) {
+                try {
+                    const payload = {
+                        action: 'create_penilaian',
+                        nama_siswa: data.student,
+                        kelas: 'Kelas 4B',
+                        mata_pelajaran: mapel,
+                        jenis_penilaian: 'Harian',
+                        nilai: data.nilai,
+                        tanggal_penilaian: today
+                    };
+                    
+                    const params = new URLSearchParams();
+                    for (const key in payload) {
+                        params.append(key, payload[key]);
+                    }
+                    
+                    const response = await fetch(WEB_APP_URL + '?' + params.toString(), {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    
+                    successCount++;
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                } catch (error) {
+                    console.error('Error saving nilai:', error);
+                }
+            }
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = '💾 Simpan Nilai ke Google Sheets';
+            document.getElementById('mapel-name').value = '';
+            nilaiInputs.forEach(input => input.value = '');
+            showNotification(`✅ ${successCount} nilai berhasil disimpan ke spreadsheet!`, 'success');
+            setTimeout(() => loadAllData(), 1500);
+        }
+
+        async function handleSimpanPerilaku() {
+            const date = document.getElementById('perilaku-date').value;
+            const category = document.getElementById('perilaku-category').value;
+            const descInputs = document.querySelectorAll('.perilaku-desc');
+            const poinInputs = document.querySelectorAll('.perilaku-poin');
+            
+            if (!date || !category) {
+                showNotification('Pilih tanggal dan kategori terlebih dahulu', 'error');
+                return;
+            }
+
+            const dataArray = [];
+            for (let i = 0; i < descInputs.length; i++) {
+                const desc = descInputs[i].value;
+                const poin = poinInputs[i].value;
+                
+                if (desc && poin) {
+                    dataArray.push({
+                        student: descInputs[i].dataset.student,
+                        desc: desc,
+                        poin: parseFloat(poin)
+                    });
+                }
+            }
+
+            if (dataArray.length === 0) {
+                showNotification('Tidak ada catatan yang diinput', 'error');
+                return;
+            }
+
+            showNotification('Menyimpan catatan perilaku...', 'info');
+            
+            let successCount = 0;
+            for (const data of dataArray) {
+                const payload = {
+                    tanggal: date,
+                    nama_siswa: data.student,
+                    kategori: category,
+                    deskripsi: data.desc,
+                    poin: data.poin,
+                    tindak_lanjut: ''
+                };
+                
+                const result = await callAPI('create_perilaku', payload);
+                if (result.success) successCount++;
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            document.getElementById('perilaku-category').value = '';
+            descInputs.forEach(input => input.value = '');
+            poinInputs.forEach(input => input.value = '');
+            showNotification(`${successCount} catatan berhasil disimpan!`, 'success');
+            setTimeout(() => loadAllData(), 1000);
+        }
+
+        async function handleSimpanKejadian() {
+            const date = document.getElementById('kejadian-date').value;
+            const category = document.getElementById('kejadian-category').value;
+            const descInputs = document.querySelectorAll('.kejadian-desc');
+            
+            if (!date || !category) {
+                showNotification('Pilih tanggal dan kategori terlebih dahulu', 'error');
+                return;
+            }
+
+            const dataArray = [];
+            descInputs.forEach(input => {
+                if (input.value && input.value !== '') {
+                    dataArray.push({
+                        student: input.dataset.student,
+                        desc: input.value
+                    });
+                }
+            });
+
+            if (dataArray.length === 0) {
+                showNotification('Tidak ada kejadian yang diinput', 'error');
+                return;
+            }
+
+            showNotification('Menyimpan kejadian...', 'info');
+            
+            let successCount = 0;
+            for (const data of dataArray) {
+                const payload = {
+                    tanggal: date,
+                    siswa_terkait: data.student,
+                    kategori: category,
+                    deskripsi_kejadian: data.desc,
+                    tindakan_diambil: '',
+                    status: 'Baru'
+                };
+                
+                const result = await callAPI('create_kejadian', payload);
+                if (result.success) successCount++;
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            document.getElementById('kejadian-category').value = '';
+            descInputs.forEach(input => input.value = '');
+            showNotification(`${successCount} kejadian berhasil disimpan!`, 'success');
+            setTimeout(() => loadAllData(), 1000);
+        }
+
+        async function handleFormSubmit() {
+            const form = document.getElementById('modal-form');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+
+            let action = '';
+            let payload = {};
+
+            switch(modalType) {
+                case 'upload-doc':
+                case 'edit-doc':
+                case 'add-specific-doc':
+                    action = modalType === 'edit-doc' ? 'update_administrasi' : 'create_administrasi';
+                    
+                    const uploadMethod = document.getElementById('upload-method') ? document.getElementById('upload-method').value : 'link';
+                    let fileData = '';
+                    let fileName = '';
+
+                    if (uploadMethod === 'file') {
+                        const fileInput = document.getElementById('file-input');
+                        if (fileInput && fileInput.files.length > 0) {
+                            const file = fileInput.files[0];
+                            
+                            // Convert file to base64
+                            showNotification('Mengkonversi file...', 'info');
+                            fileData = await fileToBase64(file);
+                            fileName = file.name;
+                        }
+                    }
+
+                    payload = {
+                        kategori: document.getElementById('item-category').value,
+                        nama_dokumen: document.getElementById('item-name').value,
+                        deskripsi: document.getElementById('description').value,
+                        link_dokumen: uploadMethod === 'link' ? document.getElementById('link').value : '',
+                        file_data: fileData,
+                        file_name: fileName,
+                        file_uploaded: fileData ? 'Ya' : 'Tidak',
+                        status: 'Lengkap',
+                        tanggal_update: new Date().toISOString()
+                    };
+
+                    if (modalType === 'edit-doc') {
+                        payload.id = document.getElementById('doc-id').value;
+                    }
+                    break;
+
+                case 'add-inventaris':
+                    action = 'create_inventaris';
+                    payload = {
+                        nama_barang: document.getElementById('item-name').value,
+                        kondisi: document.getElementById('condition').value,
+                        jumlah: parseInt(document.getElementById('jumlah').value),
+                        tanggal_pembelian: document.getElementById('purchase-date').value,
+                        keterangan: ''
+                    };
+                    break;
+
+                case 'add-jadwal':
+                    action = 'create_jadwal';
+                    payload = {
+                        tanggal: document.getElementById('event-date').value,
+                        waktu: document.getElementById('event-time').value,
+                        judul_kegiatan: document.getElementById('event-title').value,
+                        deskripsi: document.getElementById('description').value,
+                        tempat: '',
+                        status: 'Terjadwal'
+                    };
+                    break;
+
+                case 'add-pengumuman':
+                    action = 'create_pengumuman';
+                    payload = {
+                        tanggal: document.getElementById('event-date').value,
+                        judul_pengumuman: document.getElementById('event-title').value,
+                        isi_pengumuman: document.getElementById('description').value,
+                        target: 'Semua',
+                        waktu_pengumuman: document.getElementById('event-time').value,
+                        status: 'Aktif'
+                    };
+                    break;
+            }
+
+            const result = await callAPI(action, payload);
+            
+            if (result.success) {
+                showModal = false;
+                modalType = '';
+                modalData = {};
+                showNotification('Data berhasil ditambahkan!', 'success');
+                setTimeout(() => loadAllData(), 1000);
+                renderApp();
+            } else {
+                showNotification('Gagal menyimpan data', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Simpan';
+            }
+        }
+
+        async function handleDelete(action, id) {
+            // Buat confirmation inline karena confirm() tidak berfungsi di sandbox
+            const confirmDelete = document.createElement('div');
+            confirmDelete.className = 'modal-overlay';
+            confirmDelete.innerHTML = `
+                <div class="modal-content" style="max-width: 400px; text-align: center;">
+                    <h3 style="margin: 0 0 16px 0; color: #1f2937;">Konfirmasi Hapus</h3>
+                    <p style="margin: 0 0 24px 0; color: #6b7280;">Yakin ingin menghapus data ini?</p>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn-danger" style="flex: 1;" id="confirm-delete-yes">Ya, Hapus</button>
+                        <button class="btn-secondary" style="flex: 1;" id="confirm-delete-no">Batal</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmDelete);
+
+            return new Promise((resolve) => {
+                document.getElementById('confirm-delete-yes').addEventListener('click', async () => {
+                    confirmDelete.remove();
+                    
+                    const sheetMap = {
+                        'delete-administrasi': 'ADMINISTRASI_DOKUMEN',
+                        'delete-penilaian': 'PENILAIAN',
+                        'delete-perilaku': 'CATATAN_PERILAKU',
+                        'delete-inventaris': 'INVENTARIS_KELAS',
+                        'delete-kejadian': 'BUKU_KEJADIAN',
+                        'delete-jadwal': 'JADWAL_AGENDA',
+                        'delete-pengumuman': 'PENGUMUMAN'
+                    };
+
+                    const sheet = sheetMap[action];
+                    if (!sheet) return;
+
+                    showNotification('Menghapus data...', 'info');
+                    const result = await callAPI('delete', null, sheet);
+                    
+                    if (result.success) {
+                        showNotification('Data berhasil dihapus!', 'success');
+                        setTimeout(() => loadAllData(), 1000);
+                    } else {
+                        showNotification('Gagal menghapus data', 'error');
+                    }
+                    
+                    resolve();
+                });
+
+                document.getElementById('confirm-delete-no').addEventListener('click', () => {
+                    confirmDelete.remove();
+                    resolve();
+                });
+            });
+        }
+
+        function getConditionColor(condition) {
+            const colors = {
+                'Baik': '#10b981',
+                'Rusak Ringan': '#f59e0b',
+                'Rusak Berat': '#ef4444'
+            };
+            return colors[condition] || '#6b7280';
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    // Ambil hanya data base64 tanpa prefix
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification-toast');
+            if (existing) existing.remove();
+
+            const notification = document.createElement('div');
+            notification.className = 'notification-toast';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">${type === 'success' ? '✓' : type === 'error' ? '⚠️' : 'ℹ️'}</span>
+                    <span style="color: #1f2937; font-size: 14px;">${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // ========================================
+        // INITIALIZATION
+        // ========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            if (WEB_APP_URL === 'PASTE_URL_WEB_APP_ANDA_DI_SINI') {
+                const warningModal = document.createElement('div');
+                warningModal.className = 'modal-overlay';
+                warningModal.innerHTML = `
+                    <div class="modal-content" style="max-width: 400px; text-align: center;">
+                        <h3 style="margin: 0 0 16px 0; color: #ef4444;">⚠️ PENTING</h3>
+                        <p style="margin: 0 0 24px 0; color: #1f2937;">Ganti WEB_APP_URL dengan URL Web App Anda!</p>
+                        <button class="btn-primary" onclick="this.closest('.modal-overlay').remove()">OK, Mengerti</button>
+                    </div>
+                `;
+                document.body.appendChild(warningModal);
+            }
+            renderApp();
+            loadAllData();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a101da40596fcf2',t:'MTc2MzU1OTU4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
